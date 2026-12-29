@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小熙 · 动作模仿</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div class="brand">
+      <a href="/" style="color:#8ad5ff">返回游戏</a>
+      <span class="dot"></span>
+      <h1>小熙 · 动作模仿</h1>
+    </div>
+    <div id="meta" class="meta">连接中…</div>
+  </header>
+
+  <main class="grid">
+
+    <section class="card live">
+      <div class="card-title">实时画面</div>
+      <div class="video-box">
+        <img id="live" src="/stream.mjpg" alt="实时画面">
+      </div>
+      <p class="hint">这是旧版单次模仿。点击「捕捉并模仿」会存图并发送给千问。两个小游戏在首页。</p>
+      <p class="hint" id="delay-hint">点按钮后有 2 秒时间摆动作。</p>
+    </section>
+
+    <section class="card panel">
+      <div class="card-title">操作</div>
+
+      <button id="btn-shot" class="btn primary">
+        <span id="btn-shot-label">捕捉并模仿</span>
+      </button>
+      <button id="btn-stand" class="btn ghost">回站立位</button>
+
+      <div class="presets">
+        <div class="presets-title">预设动作（不调用模型，用来对比动作到不到位）</div>
+        <div id="preset-grid" class="preset-grid"></div>
+      </div>
+
+      <div id="status" class="status">待机</div>
+
+      <div id="result" class="result hidden">
+        <div class="snap-box" hidden>
+          <img id="shot" alt="截取的画面">
+        </div>
+        <h2 id="action-name">—</h2>
+        <p id="action-desc"></p>
+        <div id="servo-list" class="servo-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span id="model-info">model: —</span>
+    <span id="mock-info"></span>
+  </footer>
+
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

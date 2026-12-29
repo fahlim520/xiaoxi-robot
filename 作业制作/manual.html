@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>小熙动作乐园　项目说明与运行方法</title>
+<style>
+@page{size:A4; margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:white;color:#213852;font-family:"Microsoft YaHei",sans-serif;line-height:1.63;font-size:10.9pt}
+.page{width:210mm;height:297mm;position:relative;padding:15mm 16mm 17mm;page-break-after:always}
+.page:last-child{page-break-after:auto}
+.top,footer{display:flex;align-items:center;justify-content:space-between;font-size:9.8pt;letter-spacing:.4px;font-weight:bold;color:#185cc9}
+.top{margin-bottom:12px}
+footer{color:#526b84;font-weight:400;letter-spacing:0;position:absolute;left:16mm;right:16mm;bottom:10mm;border-top:1px solid #cad7e9;padding-top:7px;font-size:9pt}
+h1{color:#133350;font-size:24pt;line-height:1.4; margin:0 0 9px}
+h2{font-size:14.2pt;color:#175abd;margin:20px 0 6px;line-height:1.4}
+p{margin:5px 0 7px;orphans:2;widows:2}
+strong{color:#103758}b{color:#006d5c}
+table{width:100%;border-collapse:collapse;margin:9px 0 8px;font-size:10.2pt;line-height:1.48}
+th,td{padding:7px 8px 7px 9px;border-bottom:1px solid #dbe5f0;text-align:left;vertical-align:top}
+th{background:#eaf2ff;color:#1a4680}td:first-child{font-weight:bold;width:27%;color:#183a63}
+code,pre{font-family:"Consolas","Microsoft YaHei",monospace;font-size:10.5pt;color:#114b87}
+pre{line-height:1.55;padding:9px 14px;background:#eef5ff;margin:7px 0 8px;white-space:pre-wrap}
+.mini{font-size:9.5pt;color:#50647f;line-height:1.55}
+.page:nth-child(2) h2{margin-top:16px}
+</style></head><body>
+<section class="page">
+<div class="top"><span>TonyPi 机器人课程作业</span><span>项目说明</span></div>
+<h1>小熙动作乐园</h1>
+<p>我们想给小学一、二年级的小朋友做一个课间也能玩的小项目。小朋友喊“小熙”就可以选游戏。一种玩法是自己动，让机器人跟着学。另一种是小熙出题，换小朋友来模仿。</p>
+<h2>一分钟体验两种玩法</h2>
+<p>先解压整个文件夹，双击 <strong>02_双击体验两个游戏.html</strong>，用 Edge 或 Chrome 打开。页面自带演示数据，无需安装软件、登录或连接机器人。它不会打开电脑的摄像头和麦克风。</p>
+<p><b>魔法镜子</b>　依次点“举左手”“双臂平举”“放下双手”。左边显示玩家骨架，右边的小熙跟着换动作。真机通过摄像头连续观察玩家，玩的时候不用点按钮。</p>
+<p><b>跟我学</b>　题目是“双手举高”。试着点“举左手”“双臂斜举”“双手举高”，会看到 30、89、100 分。示例分数用项目的评分函数算出。真机一局五轮，会取一段连续画面来打分。</p>
+<h2>核心代码从哪里看</h2>
+<p>打开 <strong>04_核心源码</strong>。先看 <code>fah_imitate</code> 里的游戏，再看 <code>fah_imitate_robot</code> 里的机身程序。</p>
+<table><thead><tr><th>主要文件</th><th>负责的事情</th></tr></thead><tbody>
+<tr><td>fah_dialogue.py<br>fah_voice.py</td><td>识别“小熙”和游戏口令，询问要玩哪种模式。听到“停止”时结束一局。</td></tr>
+<tr><td>fah_pose.py<br>fah_moves.py</td><td>找出肩、肘、腕，分清侧举和前伸。<code>score_pose</code> 比较玩家和题目的动作，<code>HeadTracker</code> 过滤短暂抖动。</td></tr>
+<tr><td>fah_game.py<br>fah_robot.py</td><td><code>mirror</code> 负责连续跟随，<code>copy</code> 负责出题和打分。通过 TonyPi 原厂接口发指令，并检查手臂位置。</td></tr>
+<tr><td>launch.py<br>pi_main.py</td><td>电脑启动机身程序。小熙自己收音、看动作、回答和控制关节。转身和走路用机器人自带的动作组。</td></tr>
+<tr><td>preview.py<br>viewer.py / viewer.js</td><td>把对应时刻的画面和骨架送到电脑。网页只负责显示，关掉预览不影响机身上的游戏。</td></tr>
+</tbody></table>
+<h2>三位同学和 AI 的分工</h2>
+<p>同学甲负责玩法和口令，同学乙观察真机并记录问题，同学丙检查评分、整理测试结果和汇报材料。AI 按同学们的要求编写项目代码、修改错误并整理说明。比如手臂前伸时被识别成弯肘，我们把现象告诉 AI，改完后用侧举和前伸两个动作分别复查。</p>
+<p class="mini">开发时使用了 DeepSeek 和 Codex。运行时，两个游戏由机身程序判断动作，选择“聊聊天”时才调用云端对话服务。PPT 封面为 Hiwonder 的 TonyPi 产品图，动作示意来自项目网页。</p>
+<footer><span>小熙动作乐园</span><span>1 / 2</span></footer></section>
+<section class="page">
+<div class="top"><span>TonyPi 机器人课程作业</span><span>运行方法</span></div>
+<h1>怎样测试和启动</h1>
+<p>只看演示，请按第一页打开 HTML。以下操作适合检查源码或连接自己的 TonyPi。电脑端以 Windows 和 Python 3.11 至 3.13 为例，命令都在 <strong>04_核心源码</strong> 文件夹的 PowerShell 里运行。</p>
+<h2>一、没有机器人也能检查代码</h2>
+<pre>python -m pip install -r requirements.txt
+python -B -X utf8 run_tests.py</pre>
+<p>也可在装好依赖后双击 <code>check.bat</code>。测试使用模拟设备，检查动作、口令、打分和预览。两组共 80 项。测试会故意模拟断线，最后看到两组 <code>OK</code> 表示通过。</p>
+<h2>二、第一次连接机器人</h2>
+<p><strong>准备设备。</strong> 电脑和机器人接入同一局域网。机身需要摄像头、麦克风和扬声器。确认 SSH、用户级 systemd 和 TonyPi 原厂控制服务可用，原厂接口端口为 9030。关闭占用串口或摄像头的其他程序。</p>
+<p><strong>准备模型。</strong> 包内的 <code>model</code> 文件夹有两个视觉模型。完成上面的依赖安装后，运行下面的命令，首次需要联网下载约 270 MB 的语音模型，耗时取决于网络。</p>
+<pre>python -B -X utf8 prepare_voice.py</pre>
+<p><strong>填写连接信息。</strong> 在 <code>fah_imitate_robot</code> 里把 <code>robot.example.json</code> 复制为 <code>robot.json</code>。把 host 填为实际 IP，user 填为登录账号。先用 SSH 登录一次并核对主机指纹。启动器可用本机 SSH 私钥，也可从电脑的环境变量 <code>ROBOT_PASS</code> 读取密码。</p>
+<p class="mini">机身需已有 Python 3、pip、OpenCV、MediaPipe、NumPy、sounddevice、av 和原厂动作组。聊天另需 websocket-client。启动器会准备 sherpa-onnx 和模型，临时装入游戏程序。请勿更改三个源码子目录的相对位置。</p>
+<h2>三、现场演示建议先选“只动手”</h2>
+<p>将机器人放在平坦空地上，留出手臂和脚下空间，由大人看护。双击 <code>fah_imitate_robot</code> 里的 <code>xiaoxi_start.bat</code>。等小熙说完一句再回答，每次只让一个人入镜，露出双肩和双手。</p>
+<p><b>跟随</b>　依次说“你好，小熙”“魔法镜子”“只动手”“准备好了”。先放下双手，再举手。<br>
+<b>挑战</b>　依次说“你好，小熙”“跟我学”“一个动作”“准备好了”。听到“轮到你啦”再做。<br>
+<b>结束</b>　说“停止”结束这一局。要退出机身程序，双击 <code>xiaoxi_stop.bat</code>。</p>
+<p>需要重新看画面时，双击 <code>xiaoxi_view.bat</code>。看不到画面，先用 <code>xiaoxi_status.bat</code> 检查连接。机器人不能自动避障，停下时可能还会走完当前一步。</p>
+<p class="mini">本包不含账号密码和 API Key。两个动作游戏无需云端密钥。可选聊天使用电脑环境变量 FAH_QWEN_API_KEY 申请短期授权，联网调用可能产生费用。请勿在聊天中提供个人信息。</p>
+<footer><span>小熙动作乐园</span><span>2 / 2</span></footer></section></body></html>

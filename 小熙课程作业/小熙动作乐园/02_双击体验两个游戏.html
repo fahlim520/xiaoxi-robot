@@ -1,0 +1,462 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>小熙动作乐园 · 课堂演示</title><style>* {box-sizing:border-box}
+:root {--ink:#163455;--blue:#2362df;--soft:#607793;--line:#dde6f0;--green:#006c59}
+[hidden] {display:none!important}
+body {
+  margin:0; color:var(--ink); background-color:#f5f9ff;
+  background-image:radial-gradient(ellipse at 12% 13%,#d6f8f4aa,transparent 40%),
+    radial-gradient(ellipse at 100% 70%,#ffebc999,transparent 36%),
+    radial-gradient(#cedbea77 1px,transparent 1.3px);
+  background-size:100% 100%,100% 100%,23px 23px;
+  background-attachment:fixed; font:16px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;
+}
+button, select, summary, label {cursor:pointer; user-select:none}
+button,select {font:inherit;color:inherit;border:0;background:none;font-weight:700;transition:background .18s,transform .18s}
+button:active:not(:disabled) {transform:translateY(2px)}
+button:disabled, label:has(:disabled) {cursor:default;opacity:.48}
+button:focus-visible, summary:focus-visible, a:focus-visible, label:has(:focus-visible) {outline:3px solid #ee9522;outline-offset:3px}
+svg:not(.brand svg) {width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+header, main {width:min(1120px,94vw);margin:auto}
+header,.tools,.brand,.caption,footer,.tips,#settings,.toggle,.tick {display:flex;align-items:center}
+header,.caption,footer {justify-content:space-between}
+header {padding:23px 0 12px}
+.brand {gap:11px}
+.brand svg {width:51px}
+h1 {font-size:26px;margin:0;letter-spacing:1px;color:var(--blue)}
+h1 span {color:var(--ink)}
+.tools {gap:13px}
+.chip,#voice,nav,.card {border:1px solid #d8e4ee;background:white;box-shadow:0 5px 0 #dee7f055,0 12px 32px #2e4d8509}
+.chip,.badge {display:flex;gap:8px;align-items:center;border-radius:40px;font-weight:700;font-size:14px}
+.chip {padding:8px 16px}
+.chip:before,.badge:before {content:"";width:9px;height:9px;border-radius:50%;background:#ffb62d}
+.chip.ok:before,.badge.ok:before {background:#13c297;box-shadow:0 0 0 4px #07c48520}
+.chip.err:before {background:#f06355}
+#voice {border-radius:50%;height:42px;width:42px;display:grid;place-items:center}
+#voice:hover {background:#ecf5ff}
+#voice[aria-pressed="true"] .mute,#voice[aria-pressed="false"] .sound {display:none}
+nav {display:flex;gap:5px;width:fit-content;padding:6px;margin:0 auto 20px;border-radius:99px}
+nav button {padding:10px 32px;border-radius:80px;font-size:19px;color:var(--soft);display:flex;align-items:center;gap:8px;justify-content:center}
+nav button:not(.chosen):hover {color:var(--blue);background:#edf4ff}
+nav button.chosen {background:var(--blue);color:white;box-shadow:0 3px 7px #1b4fb642;opacity:1}
+.play {display:grid;grid-template-columns:1.32fr 1fr;gap:20px}
+.card {border-radius:28px;overflow:hidden}
+.camera,.coach {padding:12px;display:flex;flex-direction:column}
+.camera {justify-content:center}
+.screen,.scene {position:relative;overflow:hidden;isolation:isolate;border-radius:19px}
+.screen {aspect-ratio:4/3;background:#162e4c;color:white;width:100%}
+.screen img,#skeleton,.waiting {position:absolute;inset:0;width:100%;height:100%}
+#skeleton {pointer-events:none}
+.waiting {display:grid;place-content:center;justify-items:center;gap:18px;padding:38px;text-align:center;color:#ccdef0}
+.waiting svg {width:58px!important;height:54px!important}
+.badge,.fps {position:absolute;top:14px;color:white;background:#0e203ec9;backdrop-filter:blur(8px);padding:6px 13px}
+.badge {left:14px}
+.fps {right:14px;border-radius:22px;font-size:13px;font-variant-numeric:tabular-nums}
+.fps:empty,#testResult:empty {display:none}
+.caption {padding:12px 10px 0;color:var(--soft);font-size:15px}
+.tick {gap:5px}
+.tick input {accent-color:var(--blue);width:17px;height:17px}
+#demoOpen {display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#e4f0ff;color:#1954bd;font-size:14px}
+#demoOpen svg {width:18px;height:18px}
+#demoOpen:hover,.demoActions button:first-child:hover {background:#d2e6ff}
+#turnDemo:not([hidden]) ~ .scene,#turnDemo:not([hidden]) ~ .guide {display:none}
+#turnDemo {display:flex;flex-direction:column;justify-content:center;gap:10px;padding:5px 6px 7px;text-align:center;flex:1}
+.demoHead,.demoChoice,.demoActions,.demoValues {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.demoHead strong {font-size:20px}
+.demoHead span {background:#ddf8ef;color:#076754;font-weight:600;border-radius:30px;padding:4px 10px;font-size:13px}
+.demoChoice {border-radius:16px;background:#e8f0fc;padding:4px;gap:4px}
+.demoChoice button,.demoActions button {flex:1;border-radius:13px;padding:7px 0;color:#305682}
+.demoChoice button[aria-pressed=true] {color:#fff;background:var(--blue);box-shadow:0 2px 3px #15387529}
+.demoArt {background:linear-gradient(#dcefff,#f1faff);border-radius:17px}
+#overhead {display:block;margin:auto;width:100%;height:auto;max-height:223px;fill:inherit;stroke:none}
+.twist,.demoArrows {transform-origin:210px 109px;transform-box:view-box}
+.twist {--tilt:-27deg;animation:turn-left 4.4s ease-in-out infinite}
+#turnDemo.right .twist {--tilt:27deg;animation-name:turn-right}
+.demoArrows {fill:none}
+#turnDemo.right .demoArrows {transform:scaleY(-1)}
+@keyframes turn-left {0%,15%,92%,100% {transform:rotate(0)} 38%,69% {transform:rotate(var(--tilt))}}
+@keyframes turn-right {0%,15%,92%,100% {transform:rotate(0)} 38%,69% {transform:rotate(var(--tilt))}}
+@media(prefers-reduced-motion:reduce) {
+  #turnDemo .twist {animation:none;transform:rotate(var(--tilt))}
+}
+#demoMove {font-size:22px;margin:0}
+.demoTip {color:#536d8b;font-size:15px;margin-top:-6px}
+.demoReadings {background:#f1f6ff;border-radius:14px;padding:9px 14px;font-weight:600}
+.demoValues {font-size:14px;font-variant-numeric:tabular-nums}
+#demoGoal {color:#186d5b}
+#demoMeter {--left:24%;--right:76%}
+#demoMeter {position:relative;height:9px;border-radius:12px;background:linear-gradient(90deg,#82dbbf 0 var(--left),#cad9ed var(--left) 49.5%,#8aa6c7 49.5% 50.5%,#cad9ed 50.5% var(--right),#82dbbf var(--right));margin:11px 5px}
+#demoMeter i {display:block;position:absolute;width:16px;height:16px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#1759d7;border:2px solid white;box-shadow:0 1px 4px #19345955;transition:left .09s}
+#demoStatus {font-size:15px;min-height:1.55em}
+#demoStatus.success {color:#006654}
+.demoActions button {background:#e8f1ff;color:#174d9b;padding:10px 4px}
+.demoActions button:last-child {background:var(--blue);color:white}
+.demoActions button:last-child:hover {background:#134fc9}
+.scene {flex:1 1 225px;min-height:192px;background:linear-gradient(#cceaff,#e7faff)}
+.scene:before,.scene:after {content:"";position:absolute;bottom:-53%;width:110%;height:79%;border-radius:50% 55% 0 0;left:-35%;background:#abebd7;z-index:-1}
+.scene:after {bottom:-58%;left:29%;background:#83dbc3}
+#bot {display:block;position:absolute;width:100%;height:100%;object-fit:contain}
+.cloud {position:absolute;background:white;opacity:.82;width:83px;height:22px;border-radius:30px;top:39%;left:-12px}
+.cloud:before,.cloud:after {content:"";background:inherit;width:37px;height:36px;position:absolute;top:-18px;left:15px;border-radius:50%}
+.cloud:after {width:24px;height:24px;left:43px;top:-11px}
+.cloud.small {left:auto;right:-10px;top:59%;transform:scale(.8)}
+.spark {position:absolute;width:21px;aspect-ratio:1;clip-path:polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%);background:#ffaf27}
+.spark.one {top:18%;left:74%}
+.spark.two {top:29%;left:79%;width:12px;background:white}
+.spark.three {top:67%;left:17%;width:16px}
+.tag,#points {position:absolute;top:12px;font-weight:700;font-size:14px;padding:5px 12px;border-radius:25px;background:#ffffffed;z-index:2}
+.tag {left:14px;color:#225dba}
+#points {right:14px;color:#865213}
+#points:empty {display:none}
+.guide {text-align:center;margin:14px 10px 9px}
+h2 {font-size:clamp(23px,2.2vw,30px);line-height:1.4;margin:0 0 5px}
+#hint {color:var(--soft);font-size:16px;overflow-wrap:anywhere}
+#settings {justify-content:center;gap:17px;margin:17px 0 19px;min-height:34px;flex-wrap:wrap}
+#gaitSettings {flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
+#gaitSettings label {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+#gaitSettings select {background:#edf4ff;color:#174a98;border-color:#cadcf6}
+.toggle {gap:7px;font-weight:600;font-size:15px;position:relative}
+.toggle input {opacity:0;position:absolute;width:0;height:0}
+.toggle i {display:block;background:#b0bfd3;width:40px;height:23px;border-radius:13px;padding:3px;transition:background .18s}
+.toggle i:after {content:"";display:block;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 3px #28395235;transition:transform .18s}
+.toggle input:checked+i {background:#087e6e}
+.toggle input:checked+i:after {transform:translateX(17px)}
+select {border:1px solid var(--line);padding:5px;border-radius:9px;font-size:14px}
+.primary {display:flex;align-items:center;justify-content:center;gap:11px;width:100%;padding:13px;border-radius:18px;background:var(--blue);color:white;font-size:22px;box-shadow:0 5px #1647ae}
+.primary:hover {background:#134fc9}
+.primary i {border:10px solid transparent;border-left:15px solid;border-right:none}
+.primary.stop {background:#de4b45;box-shadow:0 5px #b22b2b}
+.primary.stop i {border:none;border-radius:3px;width:16px;height:16px;background:white}
+kbd {border:1px solid #ffffffa0;border-radius:6px;padding:0 5px;font-size:15px}
+#feedback,.copyLine {color:#365a7b;font-size:14px;font-weight:600}
+#feedback {margin:13px 0 16px}
+#motion {color:#17596a;background:#ebf8f7;border-radius:12px;margin:-7px 0 12px;padding:6px 8px;font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums}
+#motion .off {color:#51647a}
+.copyLine {margin-bottom:6px}
+#bar {border-radius:18px;background:#dce8f1;height:10px;overflow:hidden;margin-top:12px}
+#bar i {display:block;height:100%;background:#15b88e;transition:width .12s}
+.tips,#notice {font-size:15px;margin:20px 0 14px;padding:14px 18px;gap:14px;background:#e7f1ff;border-radius:17px}
+.tips b {border-radius:20px;color:#124aab;white-space:nowrap;background:white;padding:3px 11px}
+#notice {color:#973938;background:#fff1eb;border:1px solid #ffc2ad;overflow-wrap:anywhere}
+.controls {padding:0 21px;border-radius:19px}
+summary {font-weight:700;list-style-position:inside;padding:15px 0}
+summary span {padding-left:16px;font-size:14px;font-weight:400;color:var(--soft)}
+.controls p {margin:0 0 13px;color:var(--soft);font-size:15px}
+.buttons {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.buttons button {background:#ecf3fd;color:#244b7f;border:1px solid #dae6fa;border-radius:11px;flex:1;min-width:95px;padding:10px}
+.buttons button:hover:not(:disabled) {background:#d8e9ff}
+#testResult {margin-bottom:14px;color:var(--green)}
+#stopTest {margin-bottom:20px}
+footer {padding:20px 3px;color:var(--soft);font-size:14px;gap:10px}
+a {color:#315984;text-decoration:none}
+a:hover {text-decoration:underline}
+@media(min-width:861px) and (max-height:850px) {
+  header,main {width:min(1020px,94vw)}
+  header {padding:10px 0 0}
+  nav {margin-top:-33px;margin-bottom:15px}
+  nav button {padding:8px 21px;font-size:17px}
+  .brand svg {width:42px}
+  h1 {font-size:21px}
+  .scene {flex-basis:190px}
+  .guide {margin-top:9px}
+  #settings {margin:11px 0}
+  .tips {margin-top:14px}
+}
+@media(max-width:1000px) {.play {grid-template-columns:1.14fr 1fr;gap:13px} #settings {gap:10px}}
+@media(max-width:860px) {
+  header {padding:15px 0}
+  .brand {gap:6px}.brand svg {width:36px}h1 {font-size:19px;letter-spacing:0}
+  .tools {gap:6px}.chip {font-size:12px;padding:7px 10px}#voice {width:35px;height:35px}
+  .play {display:flex;flex-direction:column}
+  header,main {max-width:615px}
+  nav {margin-bottom:13px;padding:4px} nav button {font-size:16px;padding:8px 21px}
+  .card {border-radius:20px}
+  .camera,.coach {padding:8px}
+  .screen,.scene {border-radius:14px}
+  .caption {padding:6px 7px 0;font-size:13px}
+  .scene {min-height:141px;flex-basis:158px}
+  .guide {margin:9px 6px 8px}
+  #settings {margin:10px 0;gap:11px}
+  .toggle {font-size:13px}
+  .primary {padding:9px;font-size:19px}
+  .tips {align-items:flex-start;padding:11px;gap:9px;margin-top:12px}
+  .tips,#hint {font-size:14px}
+  summary span {display:none}
+  footer {flex-direction:column;align-items:flex-start}
+  .controls {padding:0 13px}
+  .badge,.fps {font-size:12px;top:9px}
+  #stop {position:sticky;bottom:12px}
+}
+@media(max-width:430px) {
+  #turnDemo {padding:4px 2px;gap:8px}
+  #demoOpen {font-size:12px;padding:4px 6px;gap:3px}
+  #demoOpen svg {width:15px;height:15px}
+  .caption {padding-inline:2px;font-size:12px;flex-wrap:wrap}
+  .demoHead strong {font-size:17px}
+  .demoHead span,.demoValues {font-size:12px}
+  #demoMove {font-size:19px}
+  .demoTip,#demoStatus {font-size:13px}
+  .brand svg {width:31px}h1 {font-size:17px}
+  .tools .chip {max-width:125px;white-space:nowrap;font-size:11px}
+  .scene {min-height:114px;flex-basis:126px}
+  .tag,#points {font-size:12px;top:7px;padding:4px 8px}
+  #settings {gap:8px}
+  .toggle {gap:4px}.toggle i {width:33px;height:20px}.toggle i:after {width:14px;height:14px}.toggle input:checked+i:after {transform:translateX(13px)}
+  select {font-size:12px}
+}
+
+#talk,.talkTop,#mic,#voiceSteps>div,#voiceSteps b {display:flex;align-items:center}
+#talk {gap:22px;padding:14px 20px;margin:6px 0 18px;border-radius:22px}
+.talkTop {gap:13px;flex-shrink:0}
+#mic {border-radius:50%;background:#e2f8f3;justify-content:center;width:48px;height:48px;color:#007867}
+#mic[aria-pressed=true] .micSlash {display:none}
+#mic[aria-pressed=false] {background:#eef1f7;color:#617897}
+.micStatus {min-width:110px;font-size:15px;color:#096659}
+#meter {margin-top:6px;width:110px;height:6px;background:#d4eeeb;border-radius:10px;overflow:hidden}
+#meter i {background:#0bb599;display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0);transition:transform .08s}
+#talk.speaking #mic {background:#e8f1ff;color:#2063de}
+#talk.speaking #meter i {background:#2d77ec;animation:soundBar .7s ease-in-out infinite alternate}
+@keyframes soundBar {from{transform:scaleX(.24)}to{transform:scaleX(.96)}}
+#restartTalk {border:1px solid #d3e1f4;border-radius:15px;color:#305e9e;padding:7px 13px;font-size:14px;margin-left:auto}
+.talkText {min-width:0;overflow-wrap:anywhere}
+#reply {font-weight:700;font-size:18px;line-height:1.55}
+#heard {font-size:14px;color:#245dc1}
+#sayExample {margin:3px 0 0;color:#516787;font-size:14px}
+.trial header {padding:clamp(20px,5vh,62px) 0 24px}
+.trial main {display:grid;grid-template-columns:1.02fr 1fr;gap:20px}
+.trial .play {display:block;grid-area:1/1}
+.trial .camera,.trial .guide,.trial nav,.trial .tips,.trial .controls,.trial footer a {display:none}
+.trial .coach {height:100%}
+.trial .scene {min-height:clamp(315px,41vh,465px)}
+.trial #talk {grid-area:1/2;flex-direction:column;gap:26px;align-items:stretch;padding:clamp(22px,3vw,44px);margin:0;border-radius:28px}
+.trial .talkTop {padding-bottom:22px;border-bottom:1px solid #e4edf8}
+.trial #reply {font-size:clamp(21px,2.15vw,30px);letter-spacing:.3px;line-height:1.5}
+.trial #heard {display:inline-block;background:#edf4ff;border-radius:14px;padding:6px 14px;margin-bottom:14px;font-size:16px}
+.trial #sayExample {margin-top:13px;font-size:17px}
+.trial #mic {width:58px;height:58px}
+.trial #mic svg {width:30px;height:30px}
+.trial #voiceSteps,.trial footer,.trial #notice {grid-column:1/-1}
+#voiceSteps {display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:26px}
+#voiceSteps>div {gap:13px;font-weight:700}
+#voiceSteps:not(.chatting)>.chatHelp,#voiceSteps.chatting>div:not(.chatHelp) {display:none}
+#voiceSteps b {background:#ebf3ff;color:#3266be;width:36px;height:36px;border-radius:50%;justify-content:center;flex-shrink:0}
+#voiceSteps .current b {color:white;background:#2362df}
+#voiceSteps .current span {color:#165acb}
+#voiceSteps small {display:block;margin-top:4px;font-weight:400;color:#526a8a;font-size:14px}
+.trial footer {padding:0 2px}
+#exitTrial {background:none;color:#255da8;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:860px) {
+  #talk {flex-direction:column;align-items:stretch;gap:10px;padding:15px}
+  .trial main {display:flex;flex-direction:column;gap:14px}
+  .trial .play {order:-1}
+  .trial .scene {min-height:235px}
+  .trial #talk {padding:18px;gap:12px}
+  .trial .talkTop {padding-bottom:12px}
+  #voiceSteps {grid-template-columns:1fr 1fr;padding:16px;gap:13px}
+  #voiceSteps>div {gap:7px;font-size:14px}
+  #voiceSteps b {height:24px;width:24px}
+  #voiceSteps small {font-size:12px}
+}
+
+body{padding-bottom:20px}header{padding:19px 0 15px}.chip{font-size:15px}nav{margin:0 auto 16px}
+.camera,.coach{justify-content:flex-start}.camera{padding:14px}.coach{padding:14px}
+.caption{justify-content:center;font-size:19px;font-weight:bold;color:#163455;padding-top:12px}
+#guide{margin:15px auto 0;text-align:center}#title{font-size:26px}#hint{font-size:17px}
+#actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+#actions button{border:1px solid #b6d1ff;border-radius:14px;background:white;font-size:18px;padding:11px 20px}
+#actions button.sel{color:white;background:#1857c8}#actions button:focus-visible,nav button:focus-visible{outline:3px solid #ed9e26}
+.screen{background:#163455}#tracking{font-size:17px}.tips{font-size:17px;justify-content:center;background:#e7f1ff;margin-top:14px}
+#help{color:#3a5779;text-align:center;font-size:15px;margin:14px 0 0}
+#modeHelp{text-align:center;color:#436084;font-size:17px;margin:0 0 15px}
+#tracking{top:auto;bottom:13px;font-size:14px}
+@media(min-width:861px) and (max-height:860px){header,main{width:min(898px,94vw)}header{padding:9px 0 5px}nav{margin-bottom:7px}#modeHelp{margin:0 0 9px}#actions{margin-top:11px}#actions button{font-size:16px;padding:8px 16px}.tips{margin-top:10px;padding:9px}#help{margin-top:9px}}
+#points,.tag{font-size:18px}#skeleton{width:100%;height:100%}
+@media(max-width:860px){#actions{gap:6px}#actions button{font-size:15px;padding:7px 10px}#modeHelp{font-size:14px}.caption,#hint{font-size:15px}#title{font-size:19px}#points,.tag{font-size:13px}}
+@media(max-width:480px){nav button{padding:7px 10px;font-size:14px}.chip{font-size:11px;padding:7px 6px}.brand svg{display:none}.tips{font-size:14px}}
+</style></head><body><header><div class="brand">
+    <svg viewBox="0 0 64 58" aria-hidden="true">
+      <path d="M32 7v10" stroke="#214366" stroke-width="4"/><circle cx="32" cy="6" r="5" fill="#ffad32"/>
+      <rect x="1" y="25" width="62" height="18" rx="8" fill="#ffbc43"/>
+      <rect x="7" y="13" width="50" height="41" rx="17" fill="#2565df"/>
+      <rect x="13" y="20" width="38" height="26" rx="12" fill="white"/>
+      <path d="M23 31v3m18-3v3m-12 3q3 4 6 0" fill="none" stroke="#214366" stroke-width="3.3" stroke-linecap="round"/>
+    </svg>
+    <h1>小熙<span>动作乐园</span></h1>
+  </div>
+  <span class="chip">离线演示（示例数据）</span></header>
+<main><nav aria-label="选择玩法"><button id="mirror">魔法镜子</button><button id="copy">跟我学</button></nav>
+<p id="modeHelp"></p><section class="play">
+<section class="camera card"><div class="screen">
+<canvas id="skeleton" width="640" height="480" aria-label="玩家姿态示例"></canvas>
+<span class="badge" id="tracking"></span><span id="fps" hidden></span><span id="waitText" hidden></span>
+</div><div class="caption" id="caption"></div><input hidden checked type="checkbox" id="bones"></section>
+<section class="coach card"><div class="scene">
+        <div class="cloud"></div><div class="cloud small"></div>
+        <div class="spark one"></div><div class="spark two"></div><div class="spark three"></div>
+        <div id="round" class="tag">小熙</div>
+        <div id="points"></div>
+        <canvas id="bot" width="760" height="520" aria-label="小熙动作提示图"></canvas>
+      </div>
+      <div id="guide"><h2 id="title"></h2><div id="hint"></div></div></section>
+</section><div id="actions"></div>
+<div class="tips" id="comment" role="status"></div>
+<p id="help">本页用预设动作演示玩法，不连接真机，不调用摄像头、麦克风或云服务。真机一局共五轮。</p></main>
+<script>
+const $=id=>document.getElementById(id);
+let game={},mode='mirror',speech=null,pose={},ignored=false,demo=false,problem='',cameraProblem='';
+const video={hidden:false};
+const bones = $("skeleton").getContext("2d");
+function drawCamera() {
+  const selected = demo || (game.active ? game.mode === "mirror" && (game.walk || game.head) :
+    mode === "mirror" && ($("walk").checked || $("head").checked));
+  const tracking = $("tracking"), people = pose.people, found = people === 1 && (pose.arms || (selected && pose.body));
+  tracking.textContent = people > 1 ? "请单人入镜" : !people ? "等你入镜" : found ? "看到你啦" :
+    selected ? "请露出双肩" : game.active && game.mode === "mirror" && game.phase === "mirror" ? "部分可见" : "请露出双手";
+  tracking.classList.toggle("ok",!!found);
+  $("fps").textContent = !cameraProblem && pose.fps ? pose.fps+" 帧/秒" : "";
+  $("waitText").textContent = cameraProblem || problem || "摄像头准备中…";
+  bones.clearRect(0,0,640,480);
+  if (!$("bones").checked || !pose.points || video.hidden) return;
+  const p = pose.points;
+  const links = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28]];
+  bones.lineCap = "round";
+  for (const [i,j] of links) {
+    if (!p[i] || !p[j]) continue;
+    bones.beginPath();bones.moveTo(p[i][0]*640,p[i][1]*480);bones.lineTo(p[j][0]*640,p[j][1]*480);
+    bones.lineWidth=6;bones.strokeStyle="#0c294977";bones.stroke();
+    bones.lineWidth=3;bones.strokeStyle=i%2?"#63ffdc":"#ffda66";bones.stroke();
+  }
+  for (const i of [0,11,12,13,14,15,16,23,24,25,26,27,28]) {
+    if (!p[i]) continue;
+    bones.beginPath();bones.arc(p[i][0]*640,p[i][1]*480,5,0,2*Math.PI);
+    bones.lineWidth=2;bones.strokeStyle="#103955";bones.stroke();bones.fillStyle="#fff";bones.fill();
+  }
+}
+const c = $("bot").getContext("2d"), ink="#163861", blue="#2865df", gold="#ffbd40", white="#fefeff";
+function rect(x,y,w,h,r,color,outline=true) {
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();
+  if (outline) {c.strokeStyle=ink;c.lineWidth=3.4;c.stroke();}
+}
+function oval(x,y,rx,ry,color,outline=true) {
+  c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=color;c.fill();
+  if (outline) {c.strokeStyle=ink;c.lineWidth=3.4;c.stroke();}
+}
+function line(x,y,x2,y2,w,color) {
+  c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=w;c.lineCap="round";c.stroke();
+}
+function arm(side,lift,bend,swing) {
+  c.save();
+  c.translate(side*42,139);
+  const pitch=swing*Math.PI/180;
+  const depth=Math.sin(pitch);
+  const reach=Math.max(0,depth);
+  const angle = lift < 90 ? 9+lift*.9 : 90+(lift-90)*.69;
+  c.rotate(-side * angle * Math.PI/180);
+  c.save();
+  c.scale(1,Math.max(.12,Math.cos(pitch)));
+  rect(-11,-6,22,50,11,white);
+  c.restore();
+  oval(0,0,14,14,blue);
+  oval(0,0,6,6,"#9ee7ff",false);
+  c.translate(side*9*depth,39*Math.cos(pitch));
+  c.rotate(side*bend*Math.PI/180);
+  c.save();
+  c.scale(1,Math.max(.12,Math.cos(pitch)));
+  rect(-12,-5,24,39,11,white);
+  oval(0,0,8,8,ink,false);
+  rect(-14,18,28,11,5,blue);
+  c.restore();
+  c.translate(side*9*depth,39*Math.cos(pitch));
+  c.scale(1+reach*.46,1+reach*.46);
+  c.translate(0,-39);
+  rect(-15,27,30,24,11,gold);
+  oval(-11,34,6,7,gold);
+  line(-4,34,-4,39,2.3,"#d1832f");line(4,34,4,39,2.3,"#d1832f");
+  c.restore();
+}
+let artist = [0,0,0,0,0,0,0,0];
+function paint(ms) {
+  const t=ms/1000, playing=game.active || (!ignored && game.phase==="done");
+  const goal=speech?.pose || (playing && game.pose ? game.pose : [5,4,112,-42-Math.sin(t*3)*11,0,0]);
+  artist=artist.map((v,i)=>v+((goal[i]??0)-v)*0.19);
+  c.setTransform(2,0,0,2,380,0);
+  c.clearRect(-190,0,380,260);
+  oval(0,241,96,10,"#269f8844",false);
+  for(const side of [-1,1]) {
+    c.save(); c.translate(side*23,187+(game.phase === "gait"?Math.min(0,side*Math.sin(t*7)*10):0));
+    rect(-13,0,26,41,10,"#87aacf");rect(-16,12,32,33,11,white);
+    rect(-19+side*4,32,39,21,9,blue);
+    rect(-11+side*4,35,21,4,2,"#92d3ff",false);
+    c.restore();
+  }
+  c.translate(0, playing ? 0 : 2*Math.sin(t*2.5));
+  arm(-1,artist[0],artist[1],artist[6]);
+  arm(1,artist[2],artist[3],artist[7]);
+  rect(-41,114,82,80,25,white);
+  rect(-32,123,64,49,16,blue,false);
+  rect(-22,175,44,8,4,"#94b6dc",false);
+  c.save();c.translate(0,149);
+  c.beginPath();
+  for (let i=0;i<10;i++) {
+    const a = -Math.PI/2+i*Math.PI/5, r=i%2?8:16;
+    c.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+  }
+  c.closePath();c.fillStyle=gold;c.fill();c.restore();
+  c.save();
+  c.translate(artist[4]*9,artist[5]*5);
+  c.rotate(playing ? 0 : -0.045);
+  line(0,17,0,42,5,ink);oval(0,15,9,9,gold);
+  rect(-72,58,144,38,14,gold);
+  rect(-60,30,120,91,32,white);
+  c.translate(artist[4]*9,artist[5]*9);
+  rect(-49,46,98,60,24,ink,false);
+  for (const side of [-1,1]) {
+    oval(side*22,74,6, t%4.2<0.14 ? 1.8:11,"#6cf9e5",false);
+    oval(side*34,88,6,3,"#ffa1a1",false);
+  }
+  c.beginPath();c.moveTo(-7,85);c.quadraticCurveTo(0,94,7,85);c.strokeStyle=white;c.lineWidth=3;c.stroke();
+  c.restore();
+  requestAnimationFrame(paint);
+}
+
+const presets={"rest": [0, 0, 0, 0, 0, 0, 0, 0], "left": [153, 20, 0, 0, 0, 0], "right": [0, 0, 153, 20, 0, 0], "both": [153, 16, 153, 16, 0, 0], "plane": [90, 0, 90, 0, 0, 0], "reach": [0, 0, 0, 0, 0, 0, 90, 90], "almost": [110, 0, 110, 0, 0, 0]},scores={"rest": 0, "left": 30, "right": 30, "both": 100, "plane": 18, "reach": 0, "almost": 89};
+const labels={rest:"放下双手",left:"举左手",right:"举右手",both:"双手举高",plane:"双臂平举",almost:"双臂斜举",reach:"向前伸手"};
+function player(action){
+ const p=Array(33).fill(null);
+ p[0]=[.50,.22]; p[11]=[.386,.337];p[12]=[.614,.337];
+ p[23]=[.433,.594];p[24]=[.567,.594];p[25]=[.411,.762];p[26]=[.589,.762];p[27]=[.394,.922];p[28]=[.606,.922];
+ for(const [side,sgn] of [[0,-1],[1,1]]){
+  const a=presets[action][side*2]*Math.PI/180;
+  const x=p[11+side][0],y=p[11+side][1];
+  for(const step of [1,2]) p[11+side+step*2]=[x+sgn*(.114*Math.sin(a)+.02)*step,y+.152*Math.cos(a)*step];
+ }
+ return p;
+}
+function choose(action) {
+ const mirror=mode==='mirror',n=scores[action];
+ pose={people:1,arms:presets[action].slice(0,4),points:player(action)};
+ game={active:true,mode:mode,phase:mirror?'mirror':'demo',pose:presets[mirror?action:'both'],walk:false,head:false};
+ drawCamera();$('tracking').textContent="玩家动作示意";
+ $('caption').textContent='我做的动作是'+labels[action];
+ $('round').textContent=mirror?"魔法镜子":"跟我学";
+ $('title').textContent=mirror?'我在跟着你':'题目是双手举高';
+ $('points').textContent=mirror?'':n+' 分';
+ $('hint').textContent=mirror?'你换一个动作，我接着学。':(n>=85?'漂亮，三颗星！':n>=62?'做得不错呀！':n>=35?'有点像啦！':'慢慢来，我陪你。');
+ $('comment').textContent=mirror?'左边是玩家的骨架，右边是小熙要做的动作。':'示例分数来自项目里的评分函数。真机会在连续画面里选出表现最好的一段。';
+ for(const el of $('actions').children){let yes=el.dataset.action===action;el.classList.toggle('sel',yes);el.setAttribute('aria-pressed',String(yes))}
+}
+function openGame(key){
+ mode=key;
+ for(let id of ['mirror','copy']){$(id).classList.toggle('chosen',mode===id);$(id).setAttribute("aria-pressed",String(mode===id))}
+ let mirror=mode==='mirror';
+ $('modeHelp').textContent=mirror?'点下方的动作，看看小熙怎么跟着变。':'小熙先举双手。换几种姿势试一试，哪种得分更高？';
+ $('actions').replaceChildren();
+ for(let action of mirror?['left','right','both','plane','rest']:['rest','left','almost','both']){
+  let b=document.createElement('button');b.textContent=labels[action];b.dataset.action=action;b.onclick=()=>choose(action);$('actions').append(b);
+ }
+ choose(mirror?'left':'almost');
+}
+$('mirror').onclick=()=>openGame('mirror');$('copy').onclick=()=>openGame('copy');
+openGame('mirror'); artist=Array.from({length:8},(_,i)=>game.pose[i]||0); requestAnimationFrame(paint);
+</script></body></html>

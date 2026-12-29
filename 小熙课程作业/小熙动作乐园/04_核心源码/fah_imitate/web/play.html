@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小熙动作乐园 · TonyPi</title>
+<link rel="stylesheet" href="/play.css">
+<script src="/voice.js" defer></script>
+<script src="/play.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 64 58" aria-hidden="true">
+      <path d="M32 7v10" stroke="#214366" stroke-width="4"/><circle cx="32" cy="6" r="5" fill="#ffad32"/>
+      <rect x="1" y="25" width="62" height="18" rx="8" fill="#ffbc43"/>
+      <rect x="7" y="13" width="50" height="41" rx="17" fill="#2565df"/>
+      <rect x="13" y="20" width="38" height="26" rx="12" fill="white"/>
+      <path d="M23 31v3m18-3v3m-12 3q3 4 6 0" fill="none" stroke="#214366" stroke-width="3.3" stroke-linecap="round"/>
+    </svg>
+    <h1>小熙<span>动作乐园</span></h1>
+  </div>
+  <div class="tools">
+    <span class="chip" id="connection">连接小熙中</span>
+    <button id="voice" aria-pressed="true" title="语音提示" aria-label="语音提示">
+      <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4Z"/><path class="sound" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute" d="m16 10 5 5m-5 0 5-5"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section id="talk" class="card" aria-label="语音对话" hidden>
+    <div class="talkTop">
+      <button id="mic" type="button" aria-pressed="true" aria-label="电脑麦克风" title="关闭麦克风">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/><path class="micSlash" d="m2 2 20 20"/></svg>
+      </button>
+      <div class="micStatus"><b id="micState">准备语音中…</b><div id="meter" aria-hidden="true"><i></i></div></div>
+      <button type="button" id="restartTalk" hidden>结束对话</button>
+    </div>
+    <div class="talkText" aria-live="polite">
+      <div id="heard" hidden></div>
+      <div id="reply">对我说「小熙」</div>
+      <p id="sayExample">叫醒我，再选择游戏吧。</p>
+    </div>
+  </section>
+  <section id="voiceSteps" class="card" hidden>
+    <div><b>1</b><span>叫醒小熙<small>“小熙”</small></span></div>
+    <div><b>2</b><span>选个玩法<small>“聊聊天” “魔法镜子” “跟我学”</small></span></div>
+    <div><b>3</b><span>回答问题<small>“只动手” 或 “一个动作”</small></span></div>
+    <div><b>4</b><span>准备开始<small>“准备好了”</small></span></div>
+    <div class="chatHelp"><b>1</b><span>问问小熙<small>“你喜欢什么动物？”</small></span></div>
+    <div class="chatHelp"><b>2</b><span>接着聊<small>“它最爱吃什么？”</small></span></div>
+    <div class="chatHelp"><b>3</b><span>去玩游戏<small>“我想玩魔法镜子”</small></span></div>
+    <div class="chatHelp"><b>4</b><span>结束聊天<small>“小熙，停止”</small></span></div>
+  </section>
+  <nav aria-label="选择游戏">
+    <button data-mode="mirror" class="chosen" aria-pressed="true">
+      <svg viewBox="0 0 26 26"><path d="M13 3v20M9 6 3 9v9l6 3ZM17 6l6 3v9l-6 3Z"/></svg>
+      魔法镜子
+    </button>
+    <button data-mode="copy" aria-pressed="false">
+      <svg viewBox="0 0 26 26"><path d="m13 3 3.35 6.2 7 1.15-5 5 .97 7.15L13 19.2 6.68 22.5l.97-7.15-5-5 7-1.15Z"/></svg>
+      跟我学
+    </button>
+  </nav>
+  <section class="play">
+    <div class="camera card">
+      <div class="screen">
+        <div class="waiting" id="waiting">
+          <svg viewBox="0 0 60 54"><rect x="4" y="10" width="36" height="34" rx="9"/><path d="m40 22 15-9v28l-15-9Z"/></svg>
+          <span id="waitText">摄像头准备中…</span>
+        </div>
+        <img id="live" alt="" hidden>
+        <canvas id="skeleton" width="640" height="480" aria-hidden="true"></canvas>
+        <span class="badge" id="tracking">等你入镜</span>
+        <span class="fps" id="fps"></span>
+      </div>
+      <div class="caption">
+        <span id="cameraName">电脑摄像头</span>
+        <button id="demoOpen" aria-controls="turnDemo" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>
+          转肩示范
+        </button>
+        <label class="tick"><input id="bones" type="checkbox" checked>显示骨架</label>
+      </div>
+    </div>
+    <section class="coach card">
+      <section id="turnDemo" hidden aria-label="转肩示范">
+        <div class="demoHead">
+          <strong>转肩小练习</strong>
+          <span>练习时不控制机器人</span>
+        </div>
+        <div class="demoChoice">
+          <button id="demoLeft" aria-pressed="true">练左转</button>
+          <button id="demoRight" aria-pressed="false">练右转</button>
+        </div>
+        <div class="demoArt">
+          <svg id="overhead" viewBox="0 0 420 218" role="img" aria-label="从头顶往下看，脚尖对准镜头，双肩一前一后">
+            <defs>
+              <linearGradient id="shirt" x2="0" y2="1">
+                <stop stop-color="#497ffe"/><stop offset="1" stop-color="#2454c0"/>
+              </linearGradient>
+              <linearGradient id="hair" x2=".2" y2="1">
+                <stop stop-color="#385777"/><stop offset="1" stop-color="#183657"/>
+              </linearGradient>
+              <g id="shoe" stroke="#355577" stroke-width="2.6">
+                <rect x="-16" y="-23" width="32" height="52" rx="15" fill="#91bddd"/>
+                <rect x="-16" y="-26" width="32" height="48" rx="15" fill="#fff"/>
+                <path d="M-8-10h16M-8-3h16" stroke="#83a8d8" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </defs>
+            <g fill="#285086">
+              <text x="16" y="24" font-size="13">从头顶往下看</text>
+              <g transform="translate(166,14)"><rect width="22" height="14" rx="4"/><circle cx="11" cy="7" r="4" fill="white"/><path d="M23 5 30 1V13L23 9Z"/></g>
+              <text x="204" y="27" font-size="15" font-weight="bold">镜头</text>
+            </g>
+            <path d="M210 38v162M82 109h256" stroke="#99bbd1" stroke-width="2" stroke-dasharray="5 6"/>
+            <use href="#shoe" x="182" y="174"/><use href="#shoe" x="238" y="174"/>
+            <g class="twist">
+              <rect x="124" y="77" width="172" height="64" rx="32" fill="url(#shirt)" stroke="#163c78" stroke-width="3"/>
+              <path d="M162 92q48 16 96 0" fill="none" stroke="#709aff" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="129" cy="109" r="27" fill="#4be1c7" stroke="#0a756d" stroke-width="3"/>
+              <circle cx="291" cy="109" r="27" fill="#ffca64" stroke="#ae5d15" stroke-width="3"/>
+              <g text-anchor="middle" font-size="16" font-weight="bold">
+                <text x="129" y="115" fill="#074d49">左肩</text><text x="291" y="115" fill="#703b0b">右肩</text>
+              </g>
+            </g>
+            <g stroke="#673f38" stroke-width="2.3" fill="#ffcb95">
+              <ellipse cx="210" cy="105" rx="47" ry="15"/>
+              <circle cx="210" cy="67" r="7"/>
+              <circle cx="210" cy="103" r="39"/>
+            </g>
+            <path d="M171 111Q164 78 185 67Q193 62 199 64L197 56Q208 57 214 63Q250 59 251 103Q252 144 210 146Q177 146 171 111Z" fill="url(#hair)" stroke="#163554" stroke-width="3"/>
+            <path d="M181 99Q181 80 198 76M208 74l7 1" stroke="#6182a3" stroke-width="6" stroke-linecap="round"/>
+            <g class="demoArrows" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M78 85v49m-10-10 10 10 10-10" stroke="#087b72"/>
+              <path d="M342 134V85m-10 10 10-10 10 10" stroke="#b86110"/>
+            </g>
+            <g font-size="16" font-weight="bold" text-anchor="middle">
+              <text id="demoLeftLabel" x="40" y="115" fill="#096f67">向后</text>
+              <text id="demoRightLabel" x="380" y="115" fill="#99500c">向前</text>
+            </g>
+          </svg>
+        </div>
+        <h2 id="demoMove">右肩向前，左肩向后</h2>
+        <div class="demoTip">脚尖朝前，眼睛看镜头。转好后停半秒。</div>
+        <div class="demoReadings">
+          <div class="demoValues"><span id="demoAngle">等待双肩入镜</span><span id="demoGoal"></span></div>
+          <div id="demoMeter"><i></i></div>
+          <div id="demoStatus">请先正对镜头站稳</div>
+        </div>
+        <div class="demoActions">
+          <button id="demoReset">重新校准</button>
+          <button id="demoClose">回到跟随</button>
+        </div>
+      </section>
+      <div class="scene">
+        <div class="cloud"></div><div class="cloud small"></div>
+        <div class="spark one"></div><div class="spark two"></div><div class="spark three"></div>
+        <div id="round" class="tag">小熙</div>
+        <div id="points"></div>
+        <canvas id="bot" width="760" height="520" aria-label="小熙动作提示图"></canvas>
+      </div>
+      <div class="guide">
+        <div class="copyLine" id="sequence" hidden></div>
+        <h2 id="title">你来做，我来学！</h2>
+        <div id="hint">站到画面中间，让我看到你的两只手。</div>
+        <div id="bar" hidden><i></i></div>
+        <div id="settings">
+          <label class="toggle"><input id="head" type="checkbox"><i></i>头部动作</label>
+          <label class="toggle" id="walkOption"><input id="walk" type="checkbox"><i></i>转肩和走路</label>
+          <div id="gaitSettings" hidden>
+            <label>原厂转向
+              <select id="turnSteps" aria-label="每次转肩或点击转弯时播放的原厂转向次数">
+                <option value="1">1 次</option><option value="2">2 次</option>
+                <option value="3" selected>3 次</option><option value="5">5 次</option>
+              </select>
+            </label>
+            <label>快速后退
+              <select id="backSteps" aria-label="每次后退的步数">
+                <option value="2">2 步</option><option value="1">1 步</option>
+              </select>
+            </label>
+          </div>
+          <label class="toggle" id="aiOption" hidden><input id="ai" type="checkbox"><i></i>千问出题</label>
+          <select id="level" aria-label="每轮动作数" hidden>
+            <option value="1">每轮 1 个</option><option value="2">每轮 2 个</option><option value="3">每轮 3 个</option>
+          </select>
+        </div>
+        <div id="feedback" hidden></div>
+        <div id="motion" hidden>
+          <div id="shoulders"></div>
+          <div id="headStatus"></div>
+        </div>
+        <button class="primary" id="start"><i></i><span>开始跟随</span></button>
+        <button class="primary stop" id="stop" hidden><i></i>停止动作 <kbd>Esc</kbd></button>
+      </div>
+    </section>
+  </section>
+  <p id="notice" role="alert" hidden></p>
+  <section class="tips" id="tips">
+    <b>怎么玩</b>
+    <span id="how"></span>
+  </section>
+  <details class="card controls" id="checks">
+    <summary>真机动作测试<span>单独试试手臂、头部和步伐</span></summary>
+    <p>先在魔法镜子开启对应开关。转弯按钮与转肩跟随共用「原厂转向」次数，方向按机器人自身左右。行走请留出平坦空地，由大人看护。</p>
+    <div class="buttons">
+      <button data-action="left">举左手</button><button data-action="right">举右手</button>
+      <button data-action="both">举双手</button><button data-action="plane">双臂平举</button>
+      <button data-action="reach">双臂前伸</button><button data-action="rest">放下双手</button>
+    </div>
+    <div class="buttons" data-switch="head">
+      <button data-action="look_left">向左看</button><button data-action="look_right">向右看</button>
+      <button data-action="up">抬头</button><button data-action="down">低头</button>
+      <button data-action="center">头部回正</button>
+    </div>
+    <div class="buttons" data-switch="walk">
+      <button data-action="turn_left">左转</button><button data-action="turn_right">右转</button>
+      <button data-action="forward">前进一步</button><button data-action="back">快速后退一步</button>
+      <button data-action="step">踏步</button>
+    </div>
+    <div id="testResult" role="status"></div>
+    <button class="primary stop" id="stopTest" hidden><i></i>停止动作</button>
+  </details>
+  <footer>
+    <span id="footnote">动作在电脑上识别。选择「聊聊天」或「千问出题」时会向百炼发送文字，按用量计费。</span>
+    <a href="/control">旧版单次模仿与预设动作 ↗</a>
+    <button type="button" id="exitTrial" hidden>退出试玩</button>
+  </footer>
+</main>
+</body>
+</html>

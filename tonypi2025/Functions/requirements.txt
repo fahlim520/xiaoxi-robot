@@ -1,0 +1,4 @@
+# Desktop checks and SSH launcher. See the instructions for device dependencies.
+numpy
+Pillow
+paramiko==5.1.0

@@ -1,0 +1,16 @@
+* -text
+*.d6a binary
+*.so binary
+*.npz binary
+*.pt binary
+*.wav binary
+*.mp3 binary
+*.task binary
+*.docx binary
+*.pptx binary
+*.pdf binary
+*.zip binary
+*.gif binary
+*.jpg binary
+*.png binary
+*.ico binary
